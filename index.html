@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,20 +27,25 @@
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="profile.jpg?v=2">
     <link rel="apple-touch-icon" href="profile.jpg?v=2">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Primary Navigation">
         <div class="nav-container">
             <div class="nav-logo">
-                <a href="#home">Portfolio</a>
+                <a href="#home">
+                    <span class="logo-badge" aria-hidden="true">G</span>
+                    <span>Portfolio</span>
+                </a>
             </div>
-            <ul class="nav-menu">
+            <ul class="nav-menu" id="primary-nav-menu">
                 <li class="nav-item">
-                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#home" class="nav-link active">Home</a>
                 </li>
                 <li class="nav-item">
                     <a href="#about" class="nav-link">About</a>
@@ -62,10 +66,13 @@
                     <a href="#contact" class="nav-link">Contact</a>
                 </li>
             </ul>
-            <div class="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
+            <div class="nav-cta-group">
+                <a href="#contact" class="nav-cta-btn">Contact Me</a>
+                <button type="button" class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav-menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
             </div>
         </div>
     </nav>
@@ -73,283 +80,465 @@
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-container">
-            <div class="hero-content">
-                <h1 class="hero-title">Hi, I'm Garv Sharma</h1>
-                <p class="hero-subtitle">Software Engineer | ML-Driven & Decentralized Applications | Full-Stack</p>
-                <p class="hero-description">
-                    Full-stack engineer building ML-driven and decentralized applications end to end — from federated learning pipelines and vector-search systems to blockchain-backed health record platforms. Experienced with Python, TensorFlow, React.js, Node.js, and Solidity.
-                </p>
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn btn-primary">View My Work</a>
-                    <a href="#resume" class="btn btn-secondary">Download Resume</a>
+            <!-- Centered Editorial Header -->
+            <div class="hero-header">
+                <div class="eyebrow-pill">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    <span>Garv Sharma</span>
                 </div>
+                <h1 class="hero-title">Hi, I'm <span class="accent-text sparkle-anchor">Garv Sharma</span></h1>
+                <p class="hero-subtitle">Software Engineer | ML-Driven &amp; Decentralized Applications | Full-Stack</p>
             </div>
-            <div class="hero-image">
-                <div class="hero-avatar">
-                    <img src="profile.jpg?v=2" alt="Garv Sharma - Software Engineer" class="profile-image">
+
+            <!-- 3-Column Visual Stage Matching Reference UI -->
+            <div class="hero-stage">
+                <!-- Left Floating Column -->
+                <div class="hero-side hero-side-left">
+                    <div class="hero-social-block">
+                        <span class="hero-side-label">Follow Me On :</span>
+                        <div class="hero-socials">
+                            <a href="https://github.com/garv2214" target="_blank" rel="noopener noreferrer" class="hero-social-icon" title="GitHub Profile" aria-label="GitHub Profile">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            <a href="https://linkedin.com/in/garv2214" target="_blank" rel="noopener noreferrer" class="hero-social-icon" title="LinkedIn Profile" aria-label="LinkedIn Profile">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://instagram.com/garv04_" target="_blank" rel="noopener noreferrer" class="hero-social-icon" title="Instagram Profile" aria-label="Instagram Profile">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-metric-callout">
+                        <span class="metric-highlight">200+</span>
+                        <p class="metric-caption">LeetCode Solved &bull; 500K+ Stars Repos Impacted</p>
+                    </div>
+                </div>
+
+                <!-- Center Portrait + Overlapping Action Pill Bar -->
+                <div class="hero-center">
+                    <div class="hero-image">
+                        <div class="hero-halo" aria-hidden="true"></div>
+                        <div class="hero-avatar">
+                            <img src="profile.jpg?v=2" alt="Garv Sharma - Software Engineer" class="profile-image">
+                        </div>
+                    </div>
+
+                    <div class="hero-buttons">
+                        <a href="#projects" class="btn btn-primary btn-pill-split">
+                            <span>View My Work</span>
+                            <span class="btn-arrow-circle" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                        <a href="#resume" class="btn btn-secondary btn-pill-dark">
+                            <span>Download Resume</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Floating Column -->
+                <div class="hero-side hero-side-right">
+                    <div class="hero-stamp" aria-hidden="true">
+                        <svg viewBox="0 0 120 120" class="stamp-svg">
+                            <defs>
+                                <path id="stampCircle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                            </defs>
+                            <text class="stamp-text">
+                                <textPath href="#stampCircle" startOffset="0%">
+                                    SOFTWARE ENGINEER • FULL-STACK &amp; ML •
+                                </textPath>
+                            </text>
+                        </svg>
+                        <span class="stamp-core"><i class="fas fa-code"></i></span>
+                    </div>
+
+                    <div class="hero-quote-box">
+                        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+                        <p class="hero-description">
+                            Full-stack engineer building ML-driven and decentralized applications end to end — from federated learning pipelines and vector-search systems to blockchain-backed health record platforms. Experienced with Python, TensorFlow, React.js, Node.js, and Solidity.
+                        </p>
+                    </div>
+
+                    <div class="hero-floating-tags" aria-hidden="true">
+                        <span class="ftag ftag-amber">Python</span>
+                        <span class="ftag ftag-dark">TensorFlow</span>
+                        <span class="ftag ftag-dark">React.js</span>
+                        <span class="ftag ftag-amber">Node.js</span>
+                        <span class="ftag ftag-amber">Solidity</span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- About Section -->
+    <!-- Signature Amber-Trimmed Ticker Ribbon -->
+    <div class="marquee-banner" aria-hidden="true">
+        <div class="marquee-track">
+            <span>Machine Learning &amp; AI</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Federated Learning</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Computer Vision &amp; Forensics</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Web &amp; API Development</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Blockchain &amp; Smart Contracts</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Machine Learning &amp; AI</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Federated Learning</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Computer Vision &amp; Forensics</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Web &amp; API Development</span>
+            <i class="fas fa-bahai marquee-star"></i>
+            <span>Blockchain &amp; Smart Contracts</span>
+            <i class="fas fa-bahai marquee-star"></i>
+        </div>
+    </div>
+
+    <!-- About Section (Amber Portrait Card Left + Bio & Stats Right, Matching Reference) -->
     <section id="about" class="about">
         <div class="container">
-            <h2 class="section-title">About Me</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>
-                        I am a full-stack Software Engineer focused on building ML-driven and decentralized applications end to end. I specialize in turning complex requirements into robust, production-grade solutions—from privacy-preserving federated learning pipelines and high-throughput vector search systems to blockchain-backed health record platforms.
-                    </p>
-                    <p>
-                        Pursuing my Bachelor of Technology in Computer Science and Engineering at Dr. A.P.J. Abdul Kalam Technical University (2023–2027), I pair strong algorithmic foundations (200+ LeetCode problems solved) with real-world open-source contribution experience.
-                    </p>
-                    <p>
-                        My core technical toolkit spans Python, JavaScript, Solidity, React.js, Node.js, Express.js, FastAPI, SQL, MongoDB, Docker, TensorFlow, and OpenCV. Committed to writing clean, maintainable code that delivers measurable impact.
-                    </p>
-                    <div class="about-stats">
-                        <div class="stat">
-                            <h3>Freelance</h3>
-                            <p>Software Engineer</p>
-                        </div>
-                        <div class="stat">
-                            <h3>200+</h3>
-                            <p>LeetCode Solved</p>
-                        </div>
-                        <div class="stat">
-                            <h3>500K+</h3>
-                            <p>Stars Repos Impacted</p>
-                        </div>
-                        <div class="stat">
-                            <h3>5+</h3>
-                            <p>Core Full-Stack/ML Systems</p>
-                        </div>
+            <div class="about-layout">
+                <div class="about-visual">
+                    <div class="about-amber-frame">
+                        <img src="profile.jpg?v=2" alt="Garv Sharma" class="about-portrait">
                     </div>
-
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Experience Section -->
-    <section id="experience" class="experience">
-        <div class="container">
-            <h2 class="section-title">Work Experience</h2>
-            <div class="experience-content">
-                <div class="experience-card">
-                    <div class="experience-header">
-                        <div class="experience-role-group">
-                            <h3 class="experience-role">Freelance Software Engineer</h3>
-                            <div class="experience-company">
-                                <i class="fas fa-briefcase"></i> Olympus Project, Shipd.ai
+                <div class="about-content">
+                    <div class="section-eyebrow">
+                        <span class="eyebrow-line" aria-hidden="true"></span>
+                        <span>About Me</span>
+                    </div>
+                    <h2 class="section-title section-title-left">About <span class="accent-text sparkle-anchor">Me</span></h2>
+                    <div class="about-text">
+                        <p>
+                            I am a full-stack Software Engineer focused on building ML-driven and decentralized applications end to end. I specialize in turning complex requirements into robust, production-grade solutions—from privacy-preserving federated learning pipelines and high-throughput vector search systems to blockchain-backed health record platforms.
+                        </p>
+                        <p>
+                            Pursuing my Bachelor of Technology in Computer Science and Engineering at Dr. A.P.J. Abdul Kalam Technical University (2023–2027), I pair strong algorithmic foundations (200+ LeetCode problems solved) with real-world open-source contribution experience.
+                        </p>
+                        <p>
+                            My core technical toolkit spans Python, JavaScript, Solidity, React.js, Node.js, Express.js, FastAPI, SQL, MongoDB, Docker, TensorFlow, and OpenCV. Committed to writing clean, maintainable code that delivers measurable impact.
+                        </p>
+                        <div class="about-stats">
+                            <div class="stat">
+                                <h3>Freelance</h3>
+                                <p>Software Engineer</p>
+                            </div>
+                            <div class="stat">
+                                <h3>200+</h3>
+                                <p>LeetCode Solved</p>
+                            </div>
+                            <div class="stat">
+                                <h3>500K+</h3>
+                                <p>Stars Repos Impacted</p>
+                            </div>
+                            <div class="stat">
+                                <h3>5+</h3>
+                                <p>Core Full-Stack/ML Systems</p>
                             </div>
                         </div>
-                        <div class="experience-badge">
-                            <i class="far fa-calendar-alt"></i> October 2025 – Present
-                        </div>
                     </div>
-                    <ul class="experience-list">
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            <span>Contracted to source, reproduce, and resolve real-world bugs and feature requests from high-traffic open-source repositories (500K+ GitHub stars), compensated per accepted submission.</span>
-                        </li>
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            <span>Submitted 8 issue resolutions across multiple repositories, with 4+ accepted after technical review — validating correctness, reproducibility, and fix quality.</span>
-                        </li>
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            <span>Containerized isolated, fully offline reproduction environments per repository by authoring custom Dockerfiles resolving all dependencies.</span>
-                        </li>
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            <span>Authored <code>test.patch</code> files that deterministically reproduce each reported issue, validating the failure condition before any fix was applied.</span>
-                        </li>
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            <span>Developed verified <code>solution.patch</code> files resolving the underlying bug or implementing the requested enhancement, executing the full pipeline in Python.</span>
-                        </li>
-                    </ul>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Skills Section -->
+    <!-- Experience Section (Styled in Reference Journey Card Aesthetic) -->
+    <section id="experience" class="experience">
+        <div class="container">
+            <div class="section-header-centered">
+                <div class="section-eyebrow section-eyebrow-center">
+                    <span class="eyebrow-line" aria-hidden="true"></span>
+                    <span>Professional Journey</span>
+                </div>
+                <h2 class="section-title">Work <span class="accent-text sparkle-anchor">Experience</span></h2>
+            </div>
+
+            <div class="experience-content">
+                <div class="experience-card">
+                    <div class="journey-card-top">
+                        <span class="journey-icon-circle" aria-hidden="true">
+                            <i class="fas fa-briefcase"></i>
+                        </span>
+                        <span class="journey-card-heading">Work Experience</span>
+                    </div>
+
+                    <div class="experience-entry">
+                        <div class="experience-header">
+                            <div class="experience-role-group">
+                                <h3 class="experience-role">Freelance Software Engineer</h3>
+                                <div class="experience-company">
+                                    <i class="fas fa-briefcase"></i> Olympus Project, Shipd.ai
+                                </div>
+                            </div>
+                            <div class="experience-badge">
+                                <i class="far fa-calendar-alt"></i> October 2025 – Present
+                            </div>
+                        </div>
+                        <ul class="experience-list">
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Contracted to source, reproduce, and resolve real-world bugs and feature requests from high-traffic open-source repositories (500K+ GitHub stars), compensated per accepted submission.</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Submitted 8 issue resolutions across multiple repositories, with 4+ accepted after technical review — validating correctness, reproducibility, and fix quality.</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Containerized isolated, fully offline reproduction environments per repository by authoring custom Dockerfiles resolving all dependencies.</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Authored <code>test.patch</code> files that deterministically reproduce each reported issue, validating the failure condition before any fix was applied.</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Developed verified <code>solution.patch</code> files resolving the underlying bug or implementing the requested enhancement, executing the full pipeline in Python.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section (Styled in Reference Accordion + Tool Cards Pattern) -->
     <section id="skills" class="skills">
         <div class="container">
-            <h2 class="section-title">Skills & Technologies</h2>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3>Machine Learning & AI</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">
-                            <i class="fas fa-brain"></i>
-                            <span>TensorFlow</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-network-wired"></i>
-                            <span>Federated Learning</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-search-plus"></i>
-                            <span>FAISS</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-layer-group"></i>
-                            <span>ResNet-50</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-project-diagram"></i>
-                            <span>Neural Networks</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-chart-line"></i>
-                            <span>XGBoost & RF</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fab fa-python"></i>
-                            <span>Python Libraries</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-eye"></i>
-                            <span>OpenCV</span>
+            <div class="section-header-split">
+                <div>
+                    <div class="section-eyebrow">
+                        <span class="eyebrow-line" aria-hidden="true"></span>
+                        <span>Skills &amp; Technologies</span>
+                    </div>
+                    <h2 class="section-title section-title-left">Skills &amp; <span class="accent-text sparkle-anchor">Technologies</span></h2>
+                </div>
+                <button type="button" class="pill-action-btn" id="toggleAllSkills" aria-expanded="false">
+                    <span class="toggle-skills-label">Expand All</span>
+                    <span class="pill-action-circle" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                </button>
+            </div>
+
+            <div class="skills-accordion" id="skillsAccordion">
+                <!-- 01. Machine Learning & AI (Expanded by default in signature warm amber) -->
+                <div class="skill-category is-open">
+                    <h3 class="skill-category-heading">
+                        <button type="button" class="skill-trigger" aria-expanded="true" aria-controls="skill-panel-1">
+                            <span class="skill-index">01.</span>
+                            <span class="skill-title-text">Machine Learning &amp; AI</span>
+                            <span class="skill-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id="skill-panel-1">
+                        <div class="skill-items">
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-brain"></i></span>
+                                <span>TensorFlow</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-network-wired"></i></span>
+                                <span>Federated Learning</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-search-plus"></i></span>
+                                <span>FAISS</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-layer-group"></i></span>
+                                <span>ResNet-50</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-project-diagram"></i></span>
+                                <span>Neural Networks</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-chart-line"></i></span>
+                                <span>XGBoost &amp; RF</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-python"></i></span>
+                                <span>Python Libraries</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-eye"></i></span>
+                                <span>OpenCV</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- 02. Web & API Development -->
                 <div class="skill-category">
-                    <h3>Web & API Development</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">
-                            <i class="fab fa-react"></i>
-                            <span>React.js</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fab fa-node-js"></i>
-                            <span>Node.js</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-server"></i>
-                            <span>Express.js</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-bolt"></i>
-                            <span>FastAPI</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-plug"></i>
-                            <span>REST APIs</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-exchange-alt"></i>
-                            <span>WebSockets</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fab fa-js-square"></i>
-                            <span>JavaScript</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-code"></i>
-                            <span>C++</span>
+                    <h3 class="skill-category-heading">
+                        <button type="button" class="skill-trigger" aria-expanded="false" aria-controls="skill-panel-2">
+                            <span class="skill-index">02.</span>
+                            <span class="skill-title-text">Web &amp; API Development</span>
+                            <span class="skill-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id="skill-panel-2" hidden="until-found">
+                        <div class="skill-items">
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-react"></i></span>
+                                <span>React.js</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-node-js"></i></span>
+                                <span>Node.js</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-server"></i></span>
+                                <span>Express.js</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-bolt"></i></span>
+                                <span>FastAPI</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-plug"></i></span>
+                                <span>REST APIs</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-exchange-alt"></i></span>
+                                <span>WebSockets</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-js-square"></i></span>
+                                <span>JavaScript</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-code"></i></span>
+                                <span>C++</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- 03. Blockchain & Web3 -->
                 <div class="skill-category">
-                    <h3>Blockchain & Web3</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">
-                            <i class="fas fa-link"></i>
-                            <span>Solidity</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-cube"></i>
-                            <span>IPFS</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-file-contract"></i>
-                            <span>Smart Contracts</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fab fa-ethereum"></i>
-                            <span>Web3.js</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-hammer"></i>
-                            <span>Hardhat</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-shield-alt"></i>
-                            <span>AES Encryption</span>
+                    <h3 class="skill-category-heading">
+                        <button type="button" class="skill-trigger" aria-expanded="false" aria-controls="skill-panel-3">
+                            <span class="skill-index">03.</span>
+                            <span class="skill-title-text">Blockchain &amp; Web3</span>
+                            <span class="skill-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id="skill-panel-3" hidden="until-found">
+                        <div class="skill-items">
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-link"></i></span>
+                                <span>Solidity</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-cube"></i></span>
+                                <span>IPFS</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-file-contract"></i></span>
+                                <span>Smart Contracts</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-ethereum"></i></span>
+                                <span>Web3.js</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-hammer"></i></span>
+                                <span>Hardhat</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-shield-alt"></i></span>
+                                <span>AES Encryption</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- 04. Automation & Platforms -->
                 <div class="skill-category">
-                    <h3>Automation & Platforms</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">
-                            <i class="fab fa-docker"></i>
-                            <span>Docker</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fab fa-git-alt"></i>
-                            <span>Git & GitHub</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-leaf"></i>
-                            <span>MongoDB</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-database"></i>
-                            <span>SQL Databases</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-vial"></i>
-                            <span>Selenium</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-robot"></i>
-                            <span>Playwright</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-cloud"></i>
-                            <span>Render</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-laptop-code"></i>
-                            <span>VS Code</span>
+                    <h3 class="skill-category-heading">
+                        <button type="button" class="skill-trigger" aria-expanded="false" aria-controls="skill-panel-4">
+                            <span class="skill-index">04.</span>
+                            <span class="skill-title-text">Automation &amp; Platforms</span>
+                            <span class="skill-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id="skill-panel-4" hidden="until-found">
+                        <div class="skill-items">
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-docker"></i></span>
+                                <span>Docker</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fab fa-git-alt"></i></span>
+                                <span>Git &amp; GitHub</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-leaf"></i></span>
+                                <span>MongoDB</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-database"></i></span>
+                                <span>SQL Databases</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-vial"></i></span>
+                                <span>Selenium</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-robot"></i></span>
+                                <span>Playwright</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-cloud"></i></span>
+                                <span>Render</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-laptop-code"></i></span>
+                                <span>VS Code</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- 05. Core Computer Science -->
                 <div class="skill-category">
-                    <h3>Core Computer Science</h3>
-                    <div class="skill-items">
-                        <div class="skill-item">
-                            <i class="fas fa-lightbulb"></i>
-                            <span>DSA (200+ LeetCode)</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-cubes"></i>
-                            <span>OOP Principles</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-table"></i>
-                            <span>DBMS</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-microchip"></i>
-                            <span>Operating Systems</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-network-wired"></i>
-                            <span>Computer Networks</span>
-                        </div>
-                        <div class="skill-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <span>Privacy & Security</span>
+                    <h3 class="skill-category-heading">
+                        <button type="button" class="skill-trigger" aria-expanded="false" aria-controls="skill-panel-5">
+                            <span class="skill-index">05.</span>
+                            <span class="skill-title-text">Core Computer Science</span>
+                            <span class="skill-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id="skill-panel-5" hidden="until-found">
+                        <div class="skill-items">
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-lightbulb"></i></span>
+                                <span>DSA (200+ LeetCode)</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-cubes"></i></span>
+                                <span>OOP Principles</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-table"></i></span>
+                                <span>DBMS</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-microchip"></i></span>
+                                <span>Operating Systems</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-network-wired"></i></span>
+                                <span>Computer Networks</span>
+                            </div>
+                            <div class="skill-item">
+                                <span class="skill-icon-box"><i class="fas fa-shield-virus"></i></span>
+                                <span>Privacy &amp; Security</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -357,20 +546,92 @@
         </div>
     </section>
 
-    <!-- Projects Section -->
+    <!-- Projects Section (Alternating Split Showcase Cards Matching Reference UI) -->
     <section id="projects" class="projects">
         <div class="container">
-            <h2 class="section-title">Featured Projects</h2>
+            <div class="section-header-split">
+                <div>
+                    <div class="section-eyebrow">
+                        <span class="eyebrow-line" aria-hidden="true"></span>
+                        <span>My Portfolio</span>
+                    </div>
+                    <h2 class="section-title section-title-left">Featured <span class="accent-text sparkle-anchor">Projects</span></h2>
+                </div>
+                <a href="https://github.com/garv2214" target="_blank" rel="noopener noreferrer" class="pill-action-btn pill-action-outline">
+                    <span>View All on GitHub</span>
+                    <span class="pill-action-circle" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
 
-            <div class="projects-grid">
-                <!-- Project 1: Health-AI -->
-                <div class="project-card">
+            <div class="projects-showcase">
+                <!-- NEW Project: AI-Image & Deepfake Forensics Inspector -->
+                <article class="project-card">
                     <div class="project-image">
-                        <i class="fas fa-heartbeat"></i>
+                        <div class="preview-canvas preview-forensics">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">4-Layer Forensics Pipeline</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-microscope"></i>
+                                    <span>Grad-CAM &amp; ELA</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">Swin Transformer</div>
+                                    <div class="mock-bar"><span style="width: 94%"></span></div>
+                                    <div class="mock-bar"><span style="width: 78%"></span></div>
+                                    <span class="mock-sub">2D FFT + EXIF / C2PA</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="project-content">
-                        <h3>Health-AI</h3>
-                        <p>Designed a multi-model ensemble (Random Forest, XGBoost, Neural Networks) for medical risk stratification and emergency prediction. Built a federated learning pipeline enabling distributed model training without centralizing patient data (HIPAA/GDPR compliant), connected to IoT medical sensors via REST APIs and WebSockets.</p>
+                        <div class="project-tech">
+                            <span>Python</span>
+                            <span>FastAPI</span>
+                            <span>PyTorch</span>
+                            <span>Swin Transformer</span>
+                            <span>Grad-CAM</span>
+                            <span>Next.js</span>
+                            <span>TypeScript</span>
+                        </div>
+                        <h3>AI-Image &amp; Deepfake Forensics Inspector</h3>
+                        <p>A full-stack, 4-layer forensic verification web application that determines whether a photograph is camera-authentic, manually altered (spliced/Photoshopped), or synthetically generated by AI—and visually proves why. Combines EXIF/C2PA provenance auditing, Error Level Analysis (ELA) heatmaps, 2D Fast Fourier Transform (FFT) spectral analysis, and a Swin Transformer with spatial Grad-CAM overlays.</p>
+                        <div class="project-links">
+                            <a href="https://ai-image-deepfake-forensics-inspect.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-primary">
+                                <i class="fas fa-external-link-alt"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/garv2214/AI-Image-Deepfake-Forensics-Inspector" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-outline">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 1: Health-AI -->
+                <article class="project-card project-card-reverse">
+                    <div class="project-image">
+                        <div class="preview-canvas preview-health">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">Federated Medical Risk Engine</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-heartbeat"></i>
+                                    <span>HIPAA / GDPR IoT</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">Ensemble + FL</div>
+                                    <div class="mock-bar"><span style="width: 91%"></span></div>
+                                    <div class="mock-bar"><span style="width: 85%"></span></div>
+                                    <span class="mock-sub">RF &bull; XGBoost &bull; NN</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-content">
                         <div class="project-tech">
                             <span>Python</span>
                             <span>TensorFlow</span>
@@ -378,22 +639,39 @@
                             <span>REST APIs</span>
                             <span>WebSockets</span>
                         </div>
+                        <h3>Health-AI</h3>
+                        <p>Designed a multi-model ensemble (Random Forest, XGBoost, Neural Networks) for medical risk stratification and emergency prediction. Built a federated learning pipeline enabling distributed model training without centralizing patient data (HIPAA/GDPR compliant), connected to IoT medical sensors via REST APIs and WebSockets.</p>
                         <div class="project-links">
                             <a href="https://github.com/garv2214/Health-AI" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-outline">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
 
                 <!-- Project 2: SearchLens — Visual Search Engine -->
-                <div class="project-card">
+                <article class="project-card">
                     <div class="project-image">
-                        <i class="fas fa-search"></i>
+                        <div class="preview-canvas preview-search">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">FAISS Vector Similarity Index</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-search"></i>
+                                    <span>&lt;200ms Query</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">92% Accuracy</div>
+                                    <div class="mock-bar"><span style="width: 92%"></span></div>
+                                    <div class="mock-bar"><span style="width: 88%"></span></div>
+                                    <span class="mock-sub">ResNet-50 Embeddings</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="project-content">
-                        <h3>SearchLens — Visual Search Engine</h3>
-                        <p>A high-performance visual similarity search engine leveraging ResNet-50 embeddings and FAISS indexing, achieving 92% accuracy with sub-200ms query response time. Extracted feature vectors from 1,000+ images and deployed a full-stack product with a React frontend.</p>
                         <div class="project-tech">
                             <span>Python</span>
                             <span>TensorFlow</span>
@@ -401,6 +679,8 @@
                             <span>FAISS</span>
                             <span>React.js</span>
                         </div>
+                        <h3>SearchLens — Visual Search Engine</h3>
+                        <p>A high-performance visual similarity search engine leveraging ResNet-50 embeddings and FAISS indexing, achieving 92% accuracy with sub-200ms query response time. Extracted feature vectors from 1,000+ images and deployed a full-stack product with a React frontend.</p>
                         <div class="project-links">
                             <a href="https://visualsearch-eqlt.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-primary">
                                 <i class="fas fa-external-link-alt"></i> Live Demo
@@ -410,16 +690,31 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
 
                 <!-- Project 3: Core-Weave — Aesthetic E-Commerce Platform -->
-                <div class="project-card">
+                <article class="project-card project-card-reverse">
                     <div class="project-image">
-                        <i class="fas fa-tshirt"></i>
+                        <div class="preview-canvas preview-commerce">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">Minimalist Luxury Storefront</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-tshirt"></i>
+                                    <span>Slide-Over Cart</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">Express Checkout</div>
+                                    <div class="mock-bar"><span style="width: 95%"></span></div>
+                                    <div class="mock-bar"><span style="width: 82%"></span></div>
+                                    <span class="mock-sub">Node.js &bull; SQLite REST</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="project-content">
-                        <h3>Core-Weave — Aesthetic E-Commerce Platform</h3>
-                        <p>A full-stack e-commerce web platform for an aesthetic minimalist luxury clothing brand. Built with a Node.js &amp; Express REST backend, SQLite database persistence, dynamic dark/light mode switching, an interactive slide-over cart drawer with real-time updates, and multi-step express checkout.</p>
                         <div class="project-tech">
                             <span>Node.js</span>
                             <span>Express.js</span>
@@ -428,6 +723,8 @@
                             <span>E-Commerce</span>
                             <span>Dark/Light Mode</span>
                         </div>
+                        <h3>Core-Weave — Aesthetic E-Commerce Platform</h3>
+                        <p>A full-stack e-commerce web platform for an aesthetic minimalist luxury clothing brand. Built with a Node.js &amp; Express REST backend, SQLite database persistence, dynamic dark/light mode switching, an interactive slide-over cart drawer with real-time updates, and multi-step express checkout.</p>
                         <div class="project-links">
                             <a href="https://core-weave.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-primary">
                                 <i class="fas fa-external-link-alt"></i> Live Demo
@@ -437,16 +734,31 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
 
                 <!-- Project 4: CareVault — Decentralized Health Record System -->
-                <div class="project-card">
+                <article class="project-card">
                     <div class="project-image">
-                        <i class="fas fa-shield-alt"></i>
+                        <div class="preview-canvas preview-web3">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">On-Chain + IPFS Health Vault</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Patient-Owned</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">Smart Contracts</div>
+                                    <div class="mock-bar"><span style="width: 96%"></span></div>
+                                    <div class="mock-bar"><span style="width: 87%"></span></div>
+                                    <span class="mock-sub">Solidity &bull; IPFS &bull; Web3</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="project-content">
-                        <h3>CareVault — Decentralized Health Record System</h3>
-                        <p>Architected a decentralized health record system using React.js, Solidity smart contracts, and IPFS for tamper-resistant, patient-owned data storage. Built an end-to-end integration layer with Node.js and Web3.js supporting concurrent multi-user reads/writes without performance degradation.</p>
                         <div class="project-tech">
                             <span>React.js</span>
                             <span>Solidity</span>
@@ -454,22 +766,39 @@
                             <span>Node.js</span>
                             <span>Web3.js</span>
                         </div>
+                        <h3>CareVault — Decentralized Health Record System</h3>
+                        <p>Architected a decentralized health record system using React.js, Solidity smart contracts, and IPFS for tamper-resistant, patient-owned data storage. Built an end-to-end integration layer with Node.js and Web3.js supporting concurrent multi-user reads/writes without performance degradation.</p>
                         <div class="project-links">
                             <a href="https://github.com/garv2214/CareVault" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-outline">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
 
                 <!-- Project 5: Hand Gesture Recognition -->
-                <div class="project-card">
+                <article class="project-card project-card-reverse">
                     <div class="project-image">
-                        <i class="fas fa-hand-paper"></i>
+                        <div class="preview-canvas preview-gesture">
+                            <div class="preview-window-bar">
+                                <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+                                <span class="win-label">Real-Time Vision Tracking</span>
+                            </div>
+                            <div class="preview-grid-mock">
+                                <div class="mock-panel mock-heatmap">
+                                    <i class="fas fa-hand-paper"></i>
+                                    <span>Live Landmarks</span>
+                                </div>
+                                <div class="mock-panel mock-metrics">
+                                    <div class="mock-badge">MediaPipe CV</div>
+                                    <div class="mock-bar"><span style="width: 93%"></span></div>
+                                    <div class="mock-bar"><span style="width: 84%"></span></div>
+                                    <span class="mock-sub">OpenCV &bull; Web Canvas</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="project-content">
-                        <h3>Hand Gesture Recognition</h3>
-                        <p>A real-time hand gesture recognition system powered by OpenCV and MediaPipe. Detects and classifies multi-point hand gestures with high precision on live video feed with interactive web canvas visualization.</p>
                         <div class="project-tech">
                             <span>Python</span>
                             <span>OpenCV</span>
@@ -477,6 +806,8 @@
                             <span>Machine Learning</span>
                             <span>Web / Canvas</span>
                         </div>
+                        <h3>Hand Gesture Recognition</h3>
+                        <p>A real-time hand gesture recognition system powered by OpenCV and MediaPipe. Detects and classifies multi-point hand gestures with high precision on live video feed with interactive web canvas visualization.</p>
                         <div class="project-links">
                             <a href="https://garv2214.github.io/Hand-Gesture/" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-primary">
                                 <i class="fas fa-external-link-alt"></i> Live Demo
@@ -486,7 +817,7 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
@@ -494,12 +825,21 @@
     <!-- Resume Section -->
     <section id="resume" class="resume">
         <div class="container">
-            <h2 class="section-title">Resume & CV</h2>
+            <div class="section-header-centered">
+                <div class="section-eyebrow section-eyebrow-center">
+                    <span class="eyebrow-line" aria-hidden="true"></span>
+                    <span>Curriculum Vitae</span>
+                </div>
+                <h2 class="section-title">Resume &amp; <span class="accent-text sparkle-anchor">CV</span></h2>
+            </div>
             <div class="resume-content">
                 <div class="resume-info">
+                    <div class="resume-icon-badge" aria-hidden="true">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
                     <h3>Download My Professional Resume</h3>
                     <p>
-                        Get a comprehensive overview of my technical expertise, open-source work experience, ML & Web3 projects, and academic background.
+                        Get a comprehensive overview of my technical expertise, open-source work experience, ML &amp; Web3 projects, and academic background.
                     </p>
                     <div class="resume-features">
                         <div class="feature-item">
@@ -508,11 +848,11 @@
                         </div>
                         <div class="feature-item">
                             <i class="fas fa-check-circle"></i>
-                            <span>Open-source work experience & metrics</span>
+                            <span>Open-source work experience &amp; metrics</span>
                         </div>
                         <div class="feature-item">
                             <i class="fas fa-check-circle"></i>
-                            <span>Detailed ML, API & Web3 projects</span>
+                            <span>Detailed ML, API &amp; Web3 projects</span>
                         </div>
                         <div class="feature-item">
                             <i class="fas fa-check-circle"></i>
@@ -540,26 +880,32 @@
     <!-- Contact Section -->
     <section id="contact" class="contact">
         <div class="container">
-            <h2 class="section-title">Get In Touch</h2>
+            <div class="section-header-centered">
+                <div class="section-eyebrow section-eyebrow-center">
+                    <span class="eyebrow-line" aria-hidden="true"></span>
+                    <span>Contact</span>
+                </div>
+                <h2 class="section-title">Get In <span class="accent-text sparkle-anchor">Touch</span></h2>
+            </div>
             <div class="contact-content">
                 <div class="contact-info">
                     <h3>Let's work together!</h3>
                     <p>I'm always interested in hearing about new opportunities and exciting projects.</p>
                     <div class="contact-methods">
                         <div class="contact-method">
-                            <i class="fas fa-envelope"></i>
+                            <span class="contact-icon-wrap"><i class="fas fa-envelope"></i></span>
                             <span>garv6375@gmail.com</span>
                         </div>
                         <div class="contact-method">
-                            <i class="fas fa-envelope"></i>
+                            <span class="contact-icon-wrap"><i class="fas fa-envelope"></i></span>
                             <span>er.garv04@gmail.com</span>
                         </div>
                         <div class="contact-method">
-                            <i class="fas fa-phone"></i>
+                            <span class="contact-icon-wrap"><i class="fas fa-phone"></i></span>
                             <span>+91 9076918665</span>
                         </div>
                         <div class="contact-method">
-                            <i class="fas fa-map-marker-alt"></i>
+                            <span class="contact-icon-wrap"><i class="fas fa-map-marker-alt"></i></span>
                             <span>Greater Noida, India</span>
                         </div>
                     </div>
