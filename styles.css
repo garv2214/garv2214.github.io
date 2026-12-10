@@ -46,7 +46,7 @@ body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.65;
     color: var(--text-secondary);
-    background-color: var(--bg-base);
+    background-color: #030303;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -81,6 +81,7 @@ img, svg {
     border-block-end: 1px solid rgba(255, 255, 255, 0.04);
     z-index: 1000;
     padding-block: 1rem;
+    view-transition-name: site-navbar;
     transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
 }
 
@@ -1365,12 +1366,49 @@ img, svg {
    Footer
    ========================================================================== */
 .footer {
-    background: var(--bg-alt);
+    background:
+        radial-gradient(ellipse 45% 80% at 50% 0%, rgba(212, 148, 17, 0.08) 0%, transparent 75%),
+        var(--bg-alt);
     color: var(--text-muted);
     text-align: center;
-    padding-block: 2.15rem;
-    border-block-start: 1px solid rgba(255, 255, 255, 0.06);
+    padding-block: 2.75rem 2.2rem;
+    border-block-start: 1px solid rgba(212, 148, 17, 0.16);
     font-size: 0.9rem;
+}
+
+.footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.05rem;
+}
+
+.shloka-sanskrit {
+    font-family: 'Noto Serif Devanagari', Georgia, serif;
+    font-size: clamp(1.05rem, 0.96rem + 0.35vw, 1.24rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--gold-soft);
+    line-height: 1.6;
+}
+
+.shloka-meaning {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-style: italic;
+    letter-spacing: 0.02em;
+    margin-block-start: 0.25rem;
+}
+
+.footer-divider {
+    inline-size: 72px;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 148, 17, 0.42), transparent);
+}
+
+.footer-copy {
+    font-size: 0.86rem;
+    color: var(--text-muted);
 }
 
 /* Custom Scrollbar */
@@ -1523,6 +1561,171 @@ img, svg {
 
 .hero-centered {
     animation: fadeInUp 0.65s ease-out;
+}
+
+/* ==========================================================================
+   3D Page-Folding Section Transitions (Dramatic Scroll Crease + 950ms Book Fold)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+    body {
+        background-image: radial-gradient(circle at 50% 50%, #0d0b07 0%, #020202 100%);
+        background-attachment: fixed;
+    }
+
+    section[id] {
+        position: relative;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        will-change: transform;
+        box-shadow:
+            0 -32px 70px rgba(0, 0, 0, 0.94),
+            inset 0 1px 0 rgba(212, 148, 17, 0.18);
+        transition: border-radius 0.25s ease, border-color 0.25s ease;
+    }
+
+    section[id].is-folding {
+        border-radius: 26px;
+        outline: 1.5px solid rgba(212, 148, 17, 0.36);
+        outline-offset: -1.5px;
+    }
+
+    /* Dynamic lighting falloff + golden hinge highlight bar across folding sheet */
+    .fold-shadow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 12;
+        opacity: 0;
+        border-radius: inherit;
+        background:
+            linear-gradient(
+                180deg,
+                rgba(234, 179, 8, 0.24) 0%,
+                rgba(0, 0, 0, 0.72) 14%,
+                rgba(0, 0, 0, 0.28) 50%,
+                rgba(0, 0, 0, 0.76) 86%,
+                rgba(234, 179, 8, 0.22) 100%
+            );
+    }
+
+    /* Keep fixed navbar steady on top while pages fold beneath it */
+    ::view-transition-group(site-navbar) {
+        animation-duration: 0s;
+        z-index: 1000;
+    }
+
+    ::view-transition-group(root) {
+        background-color: #020202;
+    }
+
+    ::view-transition-image-pair(root) {
+        isolation: isolate;
+        perspective: 900px;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 960ms;
+        animation-timing-function: cubic-bezier(0.42, 0, 0.2, 1);
+        animation-fill-mode: both;
+        backface-visibility: hidden;
+        mix-blend-mode: normal;
+        border-radius: 20px;
+        box-shadow:
+            0 40px 100px rgba(0, 0, 0, 0.95),
+            0 0 0 2px rgba(212, 148, 17, 0.45);
+    }
+
+    /* Forward fold (moving down the portfolio): old page folds up 84deg, new page unfolds up */
+    html[data-fold-dir="forward"]::view-transition-old(root) {
+        transform-origin: 50% 0%;
+        animation-name: vtFoldOutUp;
+    }
+
+    html[data-fold-dir="forward"]::view-transition-new(root) {
+        transform-origin: 50% 100%;
+        animation-name: vtFoldInUp;
+    }
+
+    /* Backward fold (moving back up): old page folds down 84deg, previous page unfolds down */
+    html[data-fold-dir="backward"]::view-transition-old(root) {
+        transform-origin: 50% 100%;
+        animation-name: vtFoldOutDown;
+    }
+
+    html[data-fold-dir="backward"]::view-transition-new(root) {
+        transform-origin: 50% 0%;
+        animation-name: vtFoldInDown;
+    }
+
+    @keyframes vtFoldOutUp {
+        0% {
+            transform: perspective(900px) rotateX(0deg) scale(1) translate3d(0, 0, 0);
+            filter: brightness(1);
+            opacity: 1;
+        }
+        65% {
+            transform: perspective(900px) rotateX(62deg) scale(0.86) translate3d(0, -8%, 0);
+            filter: brightness(0.42);
+            opacity: 0.92;
+        }
+        100% {
+            transform: perspective(900px) rotateX(85deg) scale(0.78) translate3d(0, -14%, 0);
+            filter: brightness(0.15);
+            opacity: 0;
+        }
+    }
+
+    @keyframes vtFoldInUp {
+        0% {
+            transform: perspective(900px) rotateX(-85deg) scale(0.78) translate3d(0, 16%, 0);
+            filter: brightness(0.22);
+            opacity: 0;
+        }
+        25% {
+            opacity: 0.95;
+        }
+        100% {
+            transform: perspective(900px) rotateX(0deg) scale(1) translate3d(0, 0, 0);
+            filter: brightness(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes vtFoldOutDown {
+        0% {
+            transform: perspective(900px) rotateX(0deg) scale(1) translate3d(0, 0, 0);
+            filter: brightness(1);
+            opacity: 1;
+        }
+        65% {
+            transform: perspective(900px) rotateX(-62deg) scale(0.86) translate3d(0, 8%, 0);
+            filter: brightness(0.42);
+            opacity: 0.92;
+        }
+        100% {
+            transform: perspective(900px) rotateX(-85deg) scale(0.78) translate3d(0, 14%, 0);
+            filter: brightness(0.15);
+            opacity: 0;
+        }
+    }
+
+    @keyframes vtFoldInDown {
+        0% {
+            transform: perspective(900px) rotateX(85deg) scale(0.78) translate3d(0, -16%, 0);
+            filter: brightness(0.22);
+            opacity: 0;
+        }
+        25% {
+            opacity: 0.95;
+        }
+        100% {
+            transform: perspective(900px) rotateX(0deg) scale(1) translate3d(0, 0, 0);
+            filter: brightness(1);
+            opacity: 1;
+        }
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

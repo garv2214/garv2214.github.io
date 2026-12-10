@@ -1,9 +1,10 @@
 // ============================================================================
-// Tactile UI Click & Section-Transition Sound Engine (Web Audio API)
+// Tactile UI Click & Page-Fold Transition Sound Engine (Web Audio API)
 // ============================================================================
 class UISoundEngine {
     constructor() {
         this.ctx = null;
+        this.noiseBuffer = null;
         this.enabled = localStorage.getItem('gs_ui_sound') !== 'off';
         this.lastTransitionAt = 0;
         this.toggleBtn = document.getElementById('soundToggle');
@@ -13,7 +14,6 @@ class UISoundEngine {
     init() {
         this.syncToggleUI();
 
-        // Unlock AudioContext on first user gesture
         const unlock = () => this.ensureContext();
         ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
             window.addEventListener(evt, unlock, { passive: true, once: false });
@@ -33,7 +33,6 @@ class UISoundEngine {
             });
         }
 
-        // Attach tactile click sound to navigation links, buttons, and interactive links
         document.addEventListener('click', (e) => {
             const clickable = e.target.closest('.nav-link, .nav-logo a, .nav-contact-outline, .hero-scroll-cue, .btn, .hero-icon-link, .social-link, .hamburger');
             if (clickable) {
@@ -56,6 +55,18 @@ class UISoundEngine {
         return this.ctx;
     }
 
+    getNoiseBuffer(ctx) {
+        if (this.noiseBuffer) return this.noiseBuffer;
+        const length = Math.floor(ctx.sampleRate * 0.14);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.45));
+        }
+        this.noiseBuffer = buffer;
+        return buffer;
+    }
+
     syncToggleUI() {
         if (!this.toggleBtn) return;
         this.toggleBtn.setAttribute('aria-pressed', String(this.enabled));
@@ -73,7 +84,6 @@ class UISoundEngine {
         if (!ctx || ctx.state !== 'running') return;
 
         const now = ctx.currentTime;
-
         const osc = ctx.createOscillator();
         const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
@@ -97,18 +107,36 @@ class UISoundEngine {
         osc.stop(now + 0.04);
     }
 
-    // Subtle directional two-note harmonic transition when moving between sections
+    // Soft matte-paper fold whisper + directional two-note harmonic transition
     playSectionTransition(direction = 1) {
         if (!this.enabled) return;
         const perfNow = performance.now();
-        if (perfNow - this.lastTransitionAt < 170) return;
+        if (perfNow - this.lastTransitionAt < 180) return;
 
         const ctx = this.ensureContext();
         if (!ctx || ctx.state !== 'running') return;
         this.lastTransitionAt = perfNow;
 
         const now = ctx.currentTime;
-        const f1 = direction >= 0 ? 370 : 493.88; // F#4 -> B4 ascending (or reverse going up)
+
+        // Subtle paper-fold air brush
+        const noise = ctx.createBufferSource();
+        noise.buffer = this.getNoiseBuffer(ctx);
+        const band = ctx.createBiquadFilter();
+        band.type = 'bandpass';
+        band.frequency.setValueAtTime(direction >= 0 ? 1050 : 880, now);
+        band.Q.setValueAtTime(1.6, now);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.0001, now);
+        noiseGain.gain.linearRampToValueAtTime(0.022, now + 0.018);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        noise.connect(band);
+        band.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        // Two-note warm harmonic chime
+        const f1 = direction >= 0 ? 370 : 493.88;
         const f2 = direction >= 0 ? 493.88 : 370;
 
         const filter = ctx.createBiquadFilter();
@@ -116,26 +144,24 @@ class UISoundEngine {
         filter.frequency.setValueAtTime(1250, now);
         filter.connect(ctx.destination);
 
-        // First soft tone
         const osc1 = ctx.createOscillator();
         const gain1 = ctx.createGain();
         osc1.type = 'sine';
         osc1.frequency.setValueAtTime(f1, now);
         gain1.gain.setValueAtTime(0.0001, now);
-        gain1.gain.linearRampToValueAtTime(0.045, now + 0.015);
+        gain1.gain.linearRampToValueAtTime(0.042, now + 0.015);
         gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
         osc1.connect(gain1);
         gain1.connect(filter);
         osc1.start(now);
         osc1.stop(now + 0.12);
 
-        // Second harmonic arrival tone
         const osc2 = ctx.createOscillator();
         const gain2 = ctx.createGain();
         osc2.type = 'sine';
         osc2.frequency.setValueAtTime(f2, now + 0.035);
         gain2.gain.setValueAtTime(0.0001, now + 0.035);
-        gain2.gain.linearRampToValueAtTime(0.052, now + 0.052);
+        gain2.gain.linearRampToValueAtTime(0.048, now + 0.052);
         gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.165);
         osc2.connect(gain2);
         gain2.connect(filter);
@@ -144,13 +170,156 @@ class UISoundEngine {
     }
 }
 
+// ============================================================================
+// 3D Page-Folding Scroll & View-Transition Engine
+// ============================================================================
+class PageFoldEngine {
+    constructor() {
+        this.motionQuery = window.matchMedia('(prefers-reduced-motion: no-preference)');
+        this.sections = Array.from(document.querySelectorAll('section[id]'));
+        this.shadows = [];
+        this.ticking = false;
+        this.init();
+    }
+
+    init() {
+        if (!this.sections.length) return;
+
+        // Add crease shadow layer inside each section
+        this.shadows = this.sections.map(sec => {
+            let overlay = sec.querySelector(':scope > .fold-shadow');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'fold-shadow';
+                overlay.setAttribute('aria-hidden', 'true');
+                sec.appendChild(overlay);
+            }
+            return overlay;
+        });
+
+        window.addEventListener('scroll', () => this.requestTick(), { passive: true });
+        window.addEventListener('resize', () => this.requestTick(), { passive: true });
+        this.motionQuery.addEventListener('change', () => this.updateNow());
+
+        this.updateNow();
+    }
+
+    requestTick() {
+        if (this.ticking) return;
+        this.ticking = true;
+        requestAnimationFrame(() => {
+            this.ticking = false;
+            this.updateNow();
+        });
+    }
+
+    smoothstep(x) {
+        const c = Math.max(0, Math.min(1, x));
+        return c * c * (3 - 2 * c);
+    }
+
+    resetAll() {
+        this.sections.forEach((sec, i) => {
+            sec.style.transform = '';
+            sec.style.transformOrigin = '';
+            sec.classList.remove('is-folding');
+            if (this.shadows[i]) this.shadows[i].style.opacity = '0';
+        });
+    }
+
+    updateNow() {
+        if (!this.motionQuery.matches) {
+            this.resetAll();
+            return;
+        }
+
+        const vh = window.innerHeight || 800;
+        const lastIdx = this.sections.length - 1;
+
+        // Batch DOM reads first to avoid layout thrashing
+        const rects = this.sections.map(sec => sec.getBoundingClientRect());
+
+        // Batch compositor-only DOM writes
+        for (let i = 0; i < this.sections.length; i++) {
+            const sec = this.sections[i];
+            const rect = rects[i];
+            const shadow = this.shadows[i];
+
+            if (rect.bottom <= -60 || rect.top >= vh + 60) {
+                continue;
+            }
+
+            // Dynamic non-overlapping entry/exit thresholds covering ~68% of viewport height
+            const entryEnd = Math.max(vh * 0.28, (vh - rect.height) * 0.52);
+            const exitStart = Math.min(vh * 0.68, (vh + rect.height) * 0.48);
+
+            let angle = 0;
+            let scale = 1;
+            let shiftY = 0;
+            let origin = '50% 0%';
+            let shade = 0;
+
+            if (i === 0) {
+                // Hero cover folds dramatically backward (up to 52deg) as About Me unfolds over it
+                if (rect.bottom < vh * 0.96) {
+                    const raw = 1 - rect.bottom / (vh * 0.96);
+                    const s = this.smoothstep(raw);
+                    origin = '50% 100%';
+                    angle = s * 52;
+                    scale = 1 - s * 0.17;
+                    shiftY = -s * 42;
+                    shade = s * 0.85;
+                }
+            } else {
+                // Incoming page unfolds across 72% of screen height (-54deg -> 0deg)
+                if (rect.top > entryEnd) {
+                    const span = Math.max(1, vh - entryEnd);
+                    const raw = (rect.top - entryEnd) / span;
+                    const s = this.smoothstep(raw);
+                    origin = '50% 0%';
+                    angle = -s * 54;
+                    scale = 1 - s * 0.16;
+                    shiftY = s * 46;
+                    shade = s * 0.82;
+                }
+                // Outgoing page folds backward across 68% of screen height (0deg -> +54deg)
+                else if (i < lastIdx && rect.bottom < exitStart) {
+                    const span = Math.max(1, exitStart);
+                    const raw = 1 - rect.bottom / span;
+                    const s = this.smoothstep(raw);
+                    origin = '50% 100%';
+                    angle = s * 54;
+                    scale = 1 - s * 0.16;
+                    shiftY = -s * 40;
+                    shade = s * 0.85;
+                }
+            }
+
+            if (Math.abs(angle) > 0.12) {
+                sec.style.transformOrigin = origin;
+                sec.style.transform = `perspective(820px) rotateX(${angle.toFixed(2)}deg) scale(${scale.toFixed(4)}) translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+                sec.classList.add('is-folding');
+                if (shadow) shadow.style.opacity = shade.toFixed(3);
+            } else {
+                sec.style.transform = '';
+                sec.style.transformOrigin = '';
+                sec.classList.remove('is-folding');
+                if (shadow) shadow.style.opacity = '0';
+            }
+        }
+    }
+}
+
 let soundEngine = null;
+let pageFoldEngine = null;
+
 document.addEventListener('DOMContentLoaded', () => {
     soundEngine = new UISoundEngine();
+    pageFoldEngine = new PageFoldEngine();
 });
 
 // ============================================================================
-// Mobile Navigation Toggle
+// Mobile Navigation & 3D View-Transition Anchor Folding
 // ============================================================================
 const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');
@@ -167,18 +336,65 @@ document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', 
     navMenu?.classList.remove('active');
 }));
 
-// Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         const href = this.getAttribute('href');
         if (!href || href === '#') return;
         const target = document.querySelector(href);
-        if (target) {
-            e.preventDefault();
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
+        if (!target) return;
+
+        e.preventDefault();
+
+        const navOffset = target.id === 'home' ? 0 : 78;
+        const destY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
+        const delta = destY - window.scrollY;
+
+        if (Math.abs(delta) < 8) return;
+
+        const direction = delta >= 0 ? 'forward' : 'backward';
+        const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+        // Use native View Transitions API for a cinematic 960ms 85deg 3D book-page fold
+        if (allowMotion && typeof document.startViewTransition === 'function') {
+            document.documentElement.dataset.foldDir = direction;
+            setTimeout(() => {
+                soundEngine?.playSectionTransition(direction === 'forward' ? 1 : -1);
+            }, 45);
+
+            document.startViewTransition(() => {
+                window.scrollTo({ top: destY, behavior: 'instant' });
+                pageFoldEngine?.resetAll();
+                pageFoldEngine?.updateNow();
+                updateScrollNavigation(true);
             });
+        } else if (allowMotion) {
+            // Universal WAAPI 3D fold fallback for browsers without View Transitions
+            const currentSec = document.querySelector(`section#${activeSectionId || 'home'}`) || document.querySelector('section');
+            const sign = direction === 'forward' ? 1 : -1;
+            soundEngine?.playSectionTransition(sign);
+
+            const outAnim = currentSec?.animate([
+                { transform: 'perspective(820px) rotateX(0deg) scale(1)', opacity: 1 },
+                { transform: `perspective(820px) rotateX(${sign * 72}deg) scale(0.82)`, opacity: 0.15 }
+            ], { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.8, 0.6)' });
+
+            const finishJump = () => {
+                window.scrollTo({ top: destY, behavior: 'instant' });
+                pageFoldEngine?.updateNow();
+                updateScrollNavigation(true);
+                target.animate([
+                    { transform: `perspective(820px) rotateX(${-sign * 75}deg) scale(0.82)`, opacity: 0.2 },
+                    { transform: 'perspective(820px) rotateX(0deg) scale(1)', opacity: 1 }
+                ], { duration: 540, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+            };
+
+            if (outAnim) {
+                outAnim.onfinish = finishJump;
+            } else {
+                finishJump();
+            }
+        } else {
+            window.scrollTo({ top: destY, behavior: 'auto' });
         }
     });
 });
@@ -189,7 +405,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 const sectionOrder = ['home', 'about', 'experience', 'skills', 'projects', 'resume', 'contact'];
 let activeSectionId = null;
 
-function updateScrollNavigation(isInitial = false) {
+function updateScrollNavigation(suppressSound = false) {
     const navbar = document.querySelector('.navbar');
     if (navbar) {
         navbar.classList.toggle('scrolled', window.scrollY > 50);
@@ -207,7 +423,6 @@ function updateScrollNavigation(isInitial = false) {
         }
     });
 
-    // Ensure bottom-most section highlights when scrolled to page bottom
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
         current = 'contact';
     }
@@ -216,7 +431,7 @@ function updateScrollNavigation(isInitial = false) {
         link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
     });
 
-    if (activeSectionId !== null && current !== activeSectionId && !isInitial) {
+    if (activeSectionId !== null && current !== activeSectionId && !suppressSound) {
         const prevIdx = sectionOrder.indexOf(activeSectionId);
         const nextIdx = sectionOrder.indexOf(current);
         const direction = nextIdx >= prevIdx ? 1 : -1;
@@ -496,32 +711,6 @@ class ContactForm {
 
 document.addEventListener('DOMContentLoaded', () => {
     new ContactForm();
-});
-
-// Intersection Observer for smooth card entrance animations
-document.addEventListener('DOMContentLoaded', () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                observer.unobserve(entry.target);
-            }
-        });
-    }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -40px 0px'
-    });
-
-    const animatedElements = document.querySelectorAll('.skill-category, .project-card, .stat, .experience-card, .resume-banner, .about-split');
-    animatedElements.forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.55s ease, transform 0.55s ease, border-color 0.28s ease, box-shadow 0.28s ease';
-        observer.observe(el);
-    });
 });
 
 // Resume Download Feedback
