@@ -265,14 +265,6 @@ If you need help customizing your portfolio:
 
 This portfolio template is free to use and modify for personal and commercial projects.
 
-## 🙏 Acknowledgments
-
-- Font Awesome for icons
-- Google Fonts for typography
-- Modern CSS techniques and best practices
-
----
-
 **Happy coding! 🚀**
 
 Your portfolio is now ready to showcase your skills and projects to the world!
