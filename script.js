@@ -34,8 +34,8 @@ class UISoundEngine {
         }
 
         document.addEventListener('click', (e) => {
-            const clickable = e.target.closest('.nav-link, .nav-logo a, .nav-contact-outline, .hero-scroll-cue, .btn, .hero-icon-link, .social-link, .hamburger');
-            if (clickable) {
+            // Click sound on every click anywhere (sound toggle handles its own sound)
+            if (!e.target.closest('#soundToggle')) {
                 this.playClick();
             }
         });
