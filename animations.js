@@ -6,17 +6,43 @@
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
     const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
 
-    /* Preloader */
-    const pre = el('div', 'fx-preloader');
-    pre.innerHTML = '<div class="fx-preloader-logo">G.S.</div><div class="fx-preloader-bar"></div>';
-    document.body.prepend(pre);
-    const finish = () => {
-        pre.classList.add('done');
+    /* Preloader — choreographed handoff so G.S. exits completely before hero animates in */
+    if (reduce) {
         document.body.classList.add('fx-loaded');
-        setTimeout(() => pre.remove(), 800);
-    };
-    window.addEventListener('load', () => setTimeout(finish, 600));
-    setTimeout(finish, 3500); // safety
+    } else {
+        const pre = el('div', 'fx-preloader');
+        pre.innerHTML = '<div class="fx-preloader-logo">G.S.</div><div class="fx-preloader-bar"></div>';
+        document.body.prepend(pre);
+
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+
+            // Phase 1: Exit the G.S. monogram & bar upward cleanly
+            pre.classList.add('exiting');
+
+            // Phase 2: Once G.S. has vanished, lift the dark backdrop curtain
+            setTimeout(() => {
+                pre.classList.add('done');
+
+                // Phase 3: Trigger hero reveal right as the clean backdrop clears
+                setTimeout(() => {
+                    document.body.classList.add('fx-loaded');
+                }, 140);
+
+                // Clean up preloader node after backdrop fade finishes
+                setTimeout(() => pre.remove(), 500);
+            }, 260);
+        };
+
+        if (document.readyState === 'complete') {
+            setTimeout(finish, 450);
+        } else {
+            window.addEventListener('load', () => setTimeout(finish, 450), { once: true });
+        }
+        setTimeout(finish, 2600); // safety fallback
+    }
 
     /* Scroll progress */
     const bar = el('div', 'fx-progress');
@@ -34,10 +60,11 @@
     /* Hero title split into letters */
     const title = $('.hero-title');
     if (title) {
-        const text = title.textContent;
+        const text = title.textContent.trim();
+        title.classList.add('fx-split');
         title.setAttribute('aria-label', text);
         title.innerHTML = [...text].map((c, i) =>
-            `<span class="fx-char" aria-hidden="true" style="animation-delay:${0.5 + i * 0.05}s">${c === ' ' ? '&nbsp;' : c}</span>`
+            `<span class="fx-char" aria-hidden="true" style="animation-delay:${0.08 + i * 0.035}s">${c === ' ' ? '&nbsp;' : c}</span>`
         ).join('');
     }
 
@@ -63,7 +90,7 @@
     /* Scroll reveal with stagger */
     const groups = [
         ['.section-title', 0], ['.about-portrait-card', 0], ['.about-details', 0.15],
-        ['.stat', 0.1], ['.experience-card', 0], ['.experience-list li', 0.08],
+        ['.stat', 0.1],
         ['.skill-category', 0.12], ['.project-card', 0.1], ['.resume-banner', 0],
         ['.contact-info', 0], ['.contact-form', 0.15], ['.footer-inner', 0]
     ];
@@ -96,9 +123,9 @@
 
     if (reduce) return;
 
-    /* 3D tilt + glare follow */
-    $$('.project-card, .skill-category, .experience-card, .stat').forEach(card => {
-        const max = card.classList.contains('project-card') ? 8 : 5;
+    /* 3D tilt + glare follow on skill & stat cards */
+    $$('.skill-category, .stat').forEach(card => {
+        const max = 5;
         card.addEventListener('mousemove', (ev) => {
             const r = card.getBoundingClientRect();
             const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
@@ -107,6 +134,17 @@
             card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg) translateY(-6px)`;
         });
         card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+
+    /* Subtle spotlight follow on widescreen project posters */
+    $$('.project-poster').forEach(poster => {
+        poster.addEventListener('mousemove', (ev) => {
+            const r = poster.getBoundingClientRect();
+            const x = ((ev.clientX - r.left) / r.width) * 100;
+            const y = ((ev.clientY - r.top) / r.height) * 100;
+            poster.style.setProperty('--mx', `${x}%`);
+            poster.style.setProperty('--my', `${y}%`);
+        });
     });
 
     /* Magnetic buttons */

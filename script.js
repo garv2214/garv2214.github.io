@@ -402,7 +402,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 // ============================================================================
 // Scroll Spy + Section-Change Audio Trigger
 // ============================================================================
-const sectionOrder = ['home', 'about', 'experience', 'skills', 'projects', 'resume', 'contact'];
+const sectionOrder = ['home', 'about', 'skills', 'projects', 'resume', 'contact'];
 let activeSectionId = null;
 
 function updateScrollNavigation(suppressSound = false) {
@@ -737,4 +737,536 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 150);
         });
     }
+});
+
+// ============================================================================
+// Interactive Skill Pills: Hover Tooltips + Project Filtering & Highlighting
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const skillButtons = Array.from(document.querySelectorAll('.skill-item[data-skill]'));
+    const projectsSection = document.getElementById('projects');
+    const projectsGrid = document.getElementById('projectsGrid');
+    const projectCards = Array.from(document.querySelectorAll('.project-card[data-skills]'));
+    const filterBar = document.getElementById('projectFilterBar');
+    const filterPill = document.getElementById('projectFilterPill');
+    const filterMeta = document.getElementById('projectFilterMeta');
+    const filterClearBtn = document.getElementById('projectFilterClear');
+    const skillsClearChip = document.getElementById('skillsClearChip');
+
+    if (!skillButtons.length || !projectsSection || !projectsGrid) return;
+
+    // Map skill keys to exact visible tag labels inside .project-tech for inline badge glow
+    const skillTagMatchers = {
+        pytorch: ['pytorch'],
+        tensorflow: ['tensorflow'],
+        opencv: ['opencv'],
+        faiss: ['faiss'],
+        'federated-learning': ['federated learning'],
+        xgboost: ['xgboost'],
+        react: ['react.js'],
+        nextjs: ['next.js'],
+        nodejs: ['node.js'],
+        express: ['express.js'],
+        fastapi: ['fastapi'],
+        'rest-websockets': ['rest apis', 'websockets', 'fastapi'],
+        python: ['python'],
+        typescript: ['typescript'],
+        javascript: ['javascript', 'react.js', 'node.js', 'express.js', 'html5 canvas'],
+        solidity: ['solidity'],
+        sql: ['sqlite'],
+        'smart-contracts': ['solidity'],
+        web3js: ['web3.js'],
+        ipfs: ['ipfs'],
+        databases: ['sqlite'],
+        docker: ['docker'],
+        git: []
+    };
+
+    // --- Floating Hover Tooltip (portal on body so card overflow/3D tilt never clips it) ---
+    const tooltip = document.createElement('div');
+    tooltip.className = 'skill-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tooltip);
+
+    let activeTooltipTarget = null;
+
+    function showTooltip(btn) {
+        const text = btn.dataset.tooltip;
+        if (!text) return;
+
+        activeTooltipTarget = btn;
+        tooltip.textContent = '';
+
+        const prefix = document.createElement('span');
+        prefix.className = 'skill-tooltip-prefix';
+        prefix.textContent = 'Used in:';
+
+        const detail = document.createTextNode(` ${text}`);
+        tooltip.append(prefix, detail);
+
+        tooltip.classList.remove('is-below');
+        tooltip.style.left = '0px';
+        tooltip.style.top = '0px';
+
+        const rect = btn.getBoundingClientRect();
+        const tipRect = tooltip.getBoundingClientRect();
+        const pad = 12;
+        const gap = 10;
+
+        const btnCenterX = rect.left + rect.width / 2;
+        let left = btnCenterX - tipRect.width / 2;
+        left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+
+        let top = rect.top - tipRect.height - gap;
+        if (top < 74) {
+            top = rect.bottom + gap;
+            tooltip.classList.add('is-below');
+        }
+
+        const arrowX = Math.max(14, Math.min(btnCenterX - left, tipRect.width - 14));
+        tooltip.style.setProperty('--arrow-x', `${arrowX}px`);
+        tooltip.style.left = `${Math.round(left)}px`;
+        tooltip.style.top = `${Math.round(top)}px`;
+        tooltip.setAttribute('aria-hidden', 'false');
+        tooltip.classList.add('is-visible');
+    }
+
+    function hideTooltip() {
+        activeTooltipTarget = null;
+        tooltip.classList.remove('is-visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+    }
+
+    skillButtons.forEach(btn => {
+        btn.addEventListener('mouseenter', () => showTooltip(btn));
+        btn.addEventListener('mouseleave', hideTooltip);
+        btn.addEventListener('focus', () => showTooltip(btn));
+        btn.addEventListener('blur', hideTooltip);
+    });
+
+    window.addEventListener('scroll', () => {
+        if (activeTooltipTarget) hideTooltip();
+    }, { passive: true });
+
+    // --- Project Filtering & Highlighting ---
+    let activeSkillKey = null;
+
+    function resetProjectHighlights() {
+        projectsGrid.classList.remove('is-filtered');
+        projectCards.forEach(card => {
+            card.classList.remove('is-filtered-out', 'is-highlighted');
+            card.querySelectorAll('.project-tech span').forEach(tag => tag.classList.remove('is-matched'));
+        });
+    }
+
+    const categoryTabs = Array.from(document.querySelectorAll('.category-tab[data-category]'));
+    let activeCategory = 'all';
+
+    function setActiveCategoryTab(category) {
+        activeCategory = category;
+        categoryTabs.forEach(tab => {
+            const isMatch = category !== null && tab.dataset.category === category;
+            tab.classList.toggle('is-active', isMatch);
+            tab.setAttribute('aria-selected', String(isMatch));
+        });
+    }
+
+    function clearFilter() {
+        activeSkillKey = null;
+        skillButtons.forEach(btn => {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        resetProjectHighlights();
+        if (filterBar) filterBar.hidden = true;
+        if (skillsClearChip) skillsClearChip.hidden = true;
+        setActiveCategoryTab('all');
+        pageFoldEngine?.updateNow();
+    }
+
+    function applyCategoryFilter(category) {
+        activeSkillKey = null;
+        skillButtons.forEach(btn => {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        if (filterBar) filterBar.hidden = true;
+        if (skillsClearChip) skillsClearChip.hidden = true;
+        resetProjectHighlights();
+        setActiveCategoryTab(category);
+
+        if (category === 'all') {
+            projectCards.forEach(card => card.classList.add('fx-in'));
+            pageFoldEngine?.updateNow();
+            return;
+        }
+
+        const matchingCards = projectCards.filter(card => {
+            const categories = (card.dataset.categories || '').split(',').map(c => c.trim());
+            return categories.includes(category);
+        });
+
+        projectsGrid.classList.toggle('is-filtered', matchingCards.length > 0 && matchingCards.length < 3);
+
+        projectCards.forEach(card => {
+            const matched = matchingCards.includes(card);
+            card.classList.toggle('is-filtered-out', !matched);
+            if (matched) {
+                card.classList.add('fx-in');
+                void card.offsetWidth;
+                card.classList.add('is-highlighted');
+            }
+        });
+
+        pageFoldEngine?.updateNow();
+    }
+
+    categoryTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            applyCategoryFilter(tab.dataset.category || 'all');
+        });
+    });
+
+    function applySkillFilter(btn) {
+        const skillKey = btn.dataset.skill;
+        if (!skillKey) return;
+
+        // Clicking an already-active skill toggles the filter off
+        if (activeSkillKey === skillKey) {
+            clearFilter();
+            return;
+        }
+
+        activeSkillKey = skillKey;
+        hideTooltip();
+        setActiveCategoryTab(null);
+        if (skillsClearChip) skillsClearChip.hidden = false;
+
+        skillButtons.forEach(b => {
+            const isMatch = b === btn;
+            b.classList.toggle('is-active', isMatch);
+            b.setAttribute('aria-pressed', String(isMatch));
+        });
+
+        const matchingCards = projectCards.filter(card => {
+            const skills = (card.dataset.skills || '').split(',').map(s => s.trim());
+            return skills.includes(skillKey);
+        });
+
+        const tagMatchers = skillTagMatchers[skillKey] || [];
+        resetProjectHighlights();
+
+        if (matchingCards.length > 0) {
+            const isSubset = matchingCards.length < projectCards.length;
+            projectsGrid.classList.toggle('is-filtered', isSubset);
+
+            projectCards.forEach(card => {
+                const matched = matchingCards.includes(card);
+                card.classList.toggle('is-filtered-out', !matched);
+
+                if (matched) {
+                    // Ensure scroll-reveal never leaves newly filtered cards invisible
+                    card.classList.add('fx-in');
+                    // Re-trigger subtle highlight animation
+                    void card.offsetWidth;
+                    card.classList.add('is-highlighted');
+
+                    card.querySelectorAll('.project-tech span').forEach(tag => {
+                        const label = tag.textContent.trim().toLowerCase();
+                        if (tagMatchers.includes(label)) {
+                            tag.classList.add('is-matched');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Populate active filter banner
+        if (filterBar && filterPill && filterMeta) {
+            filterPill.textContent = '';
+            const icon = btn.querySelector('.skill-icon');
+            if (icon) {
+                filterPill.appendChild(icon.cloneNode(true));
+            }
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = btn.dataset.label || btn.textContent.trim();
+            filterPill.appendChild(labelSpan);
+
+            if (matchingCards.length === 0 && btn.dataset.note) {
+                filterMeta.textContent = `— ${btn.dataset.note}`;
+            } else if (matchingCards.length === projectCards.length) {
+                filterMeta.textContent = `— Used across all ${projectCards.length} featured projects`;
+            } else {
+                const plural = matchingCards.length === 1 ? 'project' : 'projects';
+                filterMeta.textContent = `— Highlighting ${matchingCards.length} ${plural}`;
+            }
+
+            filterBar.hidden = false;
+        }
+
+        // Smooth scroll to Featured Projects accounting for fixed navbar
+        const navbarHeight = document.querySelector('.navbar')?.offsetHeight || 72;
+        const destY = Math.max(0, projectsSection.getBoundingClientRect().top + window.scrollY - navbarHeight - 8);
+        const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+        window.scrollTo({
+            top: destY,
+            behavior: allowMotion ? 'smooth' : 'auto'
+        });
+
+        setTimeout(() => {
+            pageFoldEngine?.updateNow();
+            updateScrollNavigation(true);
+        }, 450);
+    }
+
+    skillButtons.forEach(btn => {
+        btn.addEventListener('click', () => applySkillFilter(btn));
+    });
+
+    filterClearBtn?.addEventListener('click', clearFilter);
+    skillsClearChip?.addEventListener('click', clearFilter);
+
+    document.addEventListener('keydown', (e) => {
+        const archModal = document.getElementById('architectureModal');
+        if (e.key === 'Escape' && archModal && !archModal.hidden) return;
+        if (e.key === 'Escape' && (activeSkillKey || activeCategory !== 'all')) {
+            clearFilter();
+        }
+    });
+});
+
+// ============================================================================
+// Project Architecture & Case Study Modal
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const backdrop = document.getElementById('architectureModal');
+    const closeBtn = document.getElementById('archModalClose');
+    const kickerEl = document.getElementById('archModalKicker');
+    const titleEl = document.getElementById('archModalTitle');
+    const subtitleEl = document.getElementById('archModalSubtitle');
+    const metricsEl = document.getElementById('archModalMetrics');
+    const diagramEl = document.getElementById('archModalDiagram');
+    const tradeoffsEl = document.getElementById('archModalTradeoffs');
+    const footerEl = document.getElementById('archModalFooter');
+
+    if (!backdrop) return;
+
+    const architectures = {
+        forensics: {
+            kicker: 'AI & Computer Vision · System Architecture',
+            title: 'PixelTrace — AI Media Forensics',
+            subtitle: 'Zero-disk, 4-layer image authenticity verification fusing cryptographic provenance, frequency analysis, and explainable Vision Transformers.',
+            metrics: [
+                { value: '~180ms', label: 'End-to-End Inference' },
+                { value: '100% RAM', label: 'Zero Disk Persistence' },
+                { value: '4 Layers', label: 'Independent Signal Fusion' }
+            ],
+            pipeline: [
+                { step: '01 Ingest', title: 'Next.js + FastAPI', detail: 'In-memory byte stream upload with strict MIME & payload bounds' },
+                { step: '02 Signals', title: 'EXIF / C2PA + ELA', detail: 'Metadata provenance checks & JPEG recompression error maps' },
+                { step: '03 Spectrum & ViT', title: '2D FFT + Swin Grad-CAM', detail: 'GAN/diffusion frequency artifacts + spatial attention heatmaps' },
+                { step: '04 Verdict', title: 'Calibrated Fusion', detail: 'Weighted risk score with visual forensic overlays returned to UI' }
+            ],
+            tradeoffs: [
+                { label: 'In-memory processing over disk temp files:', text: 'Eliminates disk I/O bottlenecks and prevents sensitive user uploads from persisting on server storage.' },
+                { label: 'Multi-signal ensemble over single CNN classifier:', text: 'Single deepfake detectors overfit to generator artifacts; combining ELA, 2D FFT spectra, and Swin Transformer Grad-CAM improves resilience on unseen generators.' },
+                { label: 'Explainable Grad-CAM overlays:', text: 'Surfaces exact manipulated regions alongside probability scores so reviewers can audit why an image was flagged.' }
+            ],
+            demoUrl: 'https://ai-image-deepfake-forensics-inspect.vercel.app',
+            demoLabel: 'Live Demo ↗',
+            githubUrl: 'https://github.com/garv2214/AI-Image-Deepfake-Forensics-Inspector'
+        },
+        searchlens: {
+            kicker: 'Computer Vision & Vector Search · System Architecture',
+            title: 'SearchLens — Visual Search Engine',
+            subtitle: 'High-recall visual similarity engine pairing deep convolutional embeddings with approximate nearest-neighbor indexing.',
+            metrics: [
+                { value: '92%', label: 'Top-K Retrieval Accuracy' },
+                { value: '<200ms', label: 'Average Query Latency' },
+                { value: '1,000+', label: 'Indexed ResNet-50 Vectors' }
+            ],
+            pipeline: [
+                { step: '01 Query', title: 'React Studio UI', detail: 'Drag-and-drop image query with client-side preprocessing' },
+                { step: '02 Embed', title: 'ResNet-50 Backbone', detail: 'Extracts normalized 2048-D feature vectors via TensorFlow' },
+                { step: '03 Index', title: 'FAISS Vector Store', detail: 'Fast L2 / cosine similarity lookup across pre-indexed catalog' },
+                { step: '04 Rank', title: 'Similarity Results', detail: 'Returns top-K visually matched items with confidence scores' }
+            ],
+            tradeoffs: [
+                { label: 'FAISS in-memory index over brute-force DB scans:', text: 'Keeps vector lookup latency sub-200ms while remaining easy to scale from thousands to millions of embeddings with IVF quantization.' },
+                { label: 'Precomputed normalized ResNet-50 embeddings:', text: 'Separates offline catalog indexing from online query inference, avoiding redundant feature extraction at request time.' },
+                { label: 'Decoupled React client & Python inference API:', text: 'Allows independent tuning of model batching and UI responsiveness without blocking user interactions.' }
+            ],
+            demoUrl: 'https://visualsearch-eqlt.onrender.com/',
+            demoLabel: 'Live Demo ↗',
+            githubUrl: 'https://github.com/garv2214/VISUALSEARCH'
+        },
+        healthai: {
+            kicker: 'Federated ML & Distributed Systems · System Architecture',
+            title: 'Health-AI — Federated Clinical Risk Engine',
+            subtitle: 'Privacy-first emergency risk prediction combining decentralized model updates with low-latency IoT telemetry streaming.',
+            metrics: [
+                { value: '94.2%', label: 'Prediction Accuracy' },
+                { value: '<3% FPR', label: 'False Positive Rate' },
+                { value: 'Zero', label: 'Centralized Patient Data' }
+            ],
+            pipeline: [
+                { step: '01 Edge Nodes', title: 'Local IoT Vitals', detail: 'Hospitals & devices stream telemetry over WebSockets locally' },
+                { step: '02 Local Models', title: 'XGBoost + RF + LSTM', detail: 'Tabular + temporal ensemble trained on-premise without raw sharing' },
+                { step: '03 Aggregation', title: 'Federated Averaging', detail: 'Only encrypted/masked model weights sync to coordinator server' },
+                { step: '04 Alerts', title: 'Real-Time Risk Triage', detail: 'Threshold-calibrated emergency alerts pushed to clinician dashboard' }
+            ],
+            tradeoffs: [
+                { label: 'Federated training over centralized data lakes:', text: 'Preserves HIPAA-style patient privacy by keeping raw clinical vitals on local nodes while still learning cross-cohort risk patterns.' },
+                { label: 'Hybrid ensemble (XGBoost + RF + LSTM):', text: 'Tree models capture static clinical thresholds accurately while LSTM tracks sequential vital-sign drift, cutting false alarms below 3%.' },
+                { label: 'WebSockets over HTTP polling:', text: 'Delivers continuous sub-second telemetry updates for emergency triage with minimal connection overhead.' }
+            ],
+            demoUrl: 'https://github.com/garv2214/Health-AI#architecture',
+            demoLabel: 'Full Architecture Doc ↗',
+            githubUrl: 'https://github.com/garv2214/Health-AI'
+        },
+        carevault: {
+            kicker: 'Web3 & Decentralized Storage · System Architecture',
+            title: 'CareVault — Decentralized Health Record System',
+            subtitle: 'Patient-sovereign electronic health record platform combining immutable on-chain permissions with off-chain IPFS document storage.',
+            metrics: [
+                { value: 'On-Chain', label: 'Solidity Access Control' },
+                { value: 'IPFS CID', label: 'Tamper-Resistant Storage' },
+                { value: 'Break-Glass', label: 'Emergency Audit Protocol' }
+            ],
+            pipeline: [
+                { step: '01 Auth', title: 'React + Web3 Wallet', detail: 'Role-scoped patient & clinician sessions signed via Web3.js' },
+                { step: '02 Storage', title: 'Off-Chain IPFS Pinning', detail: 'Medical records stored off-chain and referenced by content hash' },
+                { step: '03 Policy', title: 'Solidity Smart Contracts', detail: 'Enforces granular grant/revoke & emergency break-glass rules' },
+                { step: '04 Audit', title: 'Immutable Event Log', detail: 'Every read, grant, and emergency override emits verifiable events' }
+            ],
+            tradeoffs: [
+                { label: 'IPFS off-chain payloads + on-chain CIDs:', text: 'Storing full medical PDFs/scans on Ethereum is cost-prohibitive; anchoring cryptographic IPFS hashes on-chain keeps gas low while guaranteeing tamper detection.' },
+                { label: 'Emergency break-glass contract path:', text: 'Balances strict patient ownership with real clinical emergencies by allowing time-bounded clinician access that permanently logs an audit event.' },
+                { label: 'Event-driven Web3 indexing:', text: 'Provides responsive multi-user read/write synchronization across concurrent patient and doctor views.' }
+            ],
+            demoUrl: 'https://care-vault-ten.vercel.app',
+            demoLabel: 'Live Demo ↗',
+            githubUrl: 'https://github.com/garv2214/CareVault'
+        }
+    };
+
+    let lastTrigger = null;
+
+    function openArchitectureModal(projectId, triggerBtn) {
+        const data = architectures[projectId];
+        if (!data) return;
+
+        lastTrigger = triggerBtn || null;
+        kickerEl.textContent = data.kicker;
+        titleEl.textContent = data.title;
+        subtitleEl.textContent = data.subtitle;
+
+        // Render metrics
+        metricsEl.textContent = '';
+        data.metrics.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'arch-metric-card';
+            const val = document.createElement('span');
+            val.className = 'arch-metric-value';
+            val.textContent = m.value;
+            const lbl = document.createElement('span');
+            lbl.className = 'arch-metric-label';
+            lbl.textContent = m.label;
+            card.append(val, lbl);
+            metricsEl.appendChild(card);
+        });
+
+        // Render pipeline diagram
+        diagramEl.textContent = '';
+        data.pipeline.forEach((node, idx) => {
+            const box = document.createElement('div');
+            box.className = 'arch-node';
+
+            const step = document.createElement('span');
+            step.className = 'arch-node-step';
+            step.textContent = node.step;
+
+            const title = document.createElement('strong');
+            title.className = 'arch-node-title';
+            title.textContent = node.title;
+
+            const detail = document.createElement('span');
+            detail.className = 'arch-node-detail';
+            detail.textContent = node.detail;
+
+            box.append(step, title, detail);
+            diagramEl.appendChild(box);
+
+            if (idx < data.pipeline.length - 1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'arch-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '→';
+                diagramEl.appendChild(arrow);
+            }
+        });
+
+        // Render tradeoffs
+        tradeoffsEl.textContent = '';
+        data.tradeoffs.forEach(item => {
+            const li = document.createElement('li');
+            const strong = document.createElement('strong');
+            strong.textContent = item.label;
+            li.append(strong, document.createTextNode(` ${item.text}`));
+            tradeoffsEl.appendChild(li);
+        });
+
+        // Render footer links
+        footerEl.textContent = '';
+        if (data.demoUrl) {
+            const demoLink = document.createElement('a');
+            demoLink.href = data.demoUrl;
+            demoLink.target = '_blank';
+            demoLink.rel = 'noopener noreferrer';
+            demoLink.className = 'btn btn-small btn-primary';
+            demoLink.textContent = data.demoLabel;
+            footerEl.appendChild(demoLink);
+        }
+
+        const ghLink = document.createElement('a');
+        ghLink.href = data.githubUrl;
+        ghLink.target = '_blank';
+        ghLink.rel = 'noopener noreferrer';
+        ghLink.className = 'btn btn-small btn-outline';
+        ghLink.textContent = 'View Source on GitHub ↗';
+        footerEl.appendChild(ghLink);
+
+        backdrop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
+    }
+
+    function closeArchitectureModal() {
+        if (backdrop.hidden) return;
+        backdrop.hidden = true;
+        document.body.style.overflow = '';
+        lastTrigger?.focus();
+    }
+
+    document.querySelectorAll('[data-arch-project]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            openArchitectureModal(btn.dataset.archProject, btn);
+        });
+    });
+
+    closeBtn?.addEventListener('click', closeArchitectureModal);
+
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+            closeArchitectureModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.hidden) {
+            closeArchitectureModal();
+        }
+    });
 });
